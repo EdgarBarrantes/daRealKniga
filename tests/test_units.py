@@ -47,6 +47,16 @@ def test_choose_prefers_known_reading():
     assert fuse.choose("Bulgarian", "Bulgarian", "lat") == "Bulgarian"
 
 
+def test_recover_lat_names_no_dictionary_has():
+    # a Latin name read with Cyrillic look-alikes: letters that exist only in Latin decide
+    assert fuse.recover_lat("(Рhilірророlis),") == "(Philippopolis),"
+    assert fuse.recover_lat("Рlоvdіv") == "Plovdiv"
+    # Cyrillic words stay: a real Cyrillic letter, or too little Latin evidence
+    assert fuse.recover_lat("бiблiя") is None
+    assert fuse.recover_lat("рса") is None
+    assert fuse.recover_lat("сeло") is None
+
+
 @pytest.mark.parametrize("t, p, expected", [
     ("0105111658", "0105111058", "0105111058"),   # same number, one digit differs: PaddleOCR
     ("02.08.", "02.08.2026", "02.08.2026"),       # Tesseract cut the number short

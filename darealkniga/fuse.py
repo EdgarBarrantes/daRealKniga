@@ -140,7 +140,13 @@ def recover_lat(w):
         alts = DIGIT_LOOKALIKE.get(ch) or C2L.get(ch, ch)
         opts = [o + a for o in opts for a in alts][:32]
     f, best = max((zipf_frequency(o.lower(), LEX["lat"]), o) for o in opts)
-    return pre + best + post if f >= 3.0 else None
+    if f >= 3.0:
+        return pre + best + post
+    # A name no dictionary has ('Рhilірророlis'): every Cyrillic letter is a look-alike and at
+    # least two letters exist only in Latin (h, l, s ...), so the word is Latin.
+    if core.isalpha() and sum(1 for ch in core if LAT.match(ch) and ch not in L2C) >= 2:
+        return pre + "".join(C2L.get(ch, ch) for ch in core) + post
+    return None
 
 
 # Cyrillic letters that some typefaces make Tesseract confuse systematically (н/п/и, ш/щ, ь/ъ)
